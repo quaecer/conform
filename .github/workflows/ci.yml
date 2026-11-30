@@ -83,16 +83,28 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        persist-credentials: false
+    - name: check for the component command
+      id: command
+      run: |
+        if test -f src/quaecer/conform/cli.py; then
+          echo 'available=true' >> "$GITHUB_OUTPUT"
+        fi
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      if: steps.command.outputs.available == 'true'
+      with:
         repository: quaecer/specs
-        ref: 006e6f3d43b32bcd771f4825f371b48f910002ec
+        ref: 0d6532173155a18f6368fd02b6d2e723ba8773c9
         persist-credentials: false
     - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      if: steps.command.outputs.available == 'true'
       with:
         version: "0.13.10"
         checksum: bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c
         require-checksums: true
         enable-cache: false
     - name: verify the installed components
+      if: steps.command.outputs.available == 'true'
       env:
         PR_REPOSITORY: ${{ github.repository }}
         PR_BRANCH: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
